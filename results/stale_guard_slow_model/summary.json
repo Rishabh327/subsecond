@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "trials": 10,
+    "scenarios": [
+      "moving_target"
+    ],
+    "variants": [
+      "pipelined",
+      "no_stale_guard"
+    ],
+    "capture_cost_ms": 67.86,
+    "sim_model": {
+      "rtt_ms": 80.0,
+      "prefill_base_ms": 360.0,
+      "prefill_ms_per_image_token": 0.36,
+      "decode_tok_per_s": 140.0,
+      "jitter_sigma": 0.2
+    },
+    "elapsed_s": 123.4
+  },
+  "summary": [
+    {
+      "scenario": "moving_target",
+      "variant": "pipelined",
+      "trials": 10,
+      "success_rate": 0.7,
+      "p50_ms": 1573.0,
+      "p90_ms": 3433.8,
+      "mean_ms": 2227.3,
+      "first_action_p50_ms": 2960.9,
+      "misclicks_per_trial": 0.3,
+      "wrong_target_clicks": 0,
+      "calls_per_trial": 7.8,
+      "calls_before_stimulus": 0.0,
+      "cancelled_per_trial": 5.9,
+      "input_tokens_per_trial": 12678,
+      "stale_drops_per_trial": 1.5,
+      "ttft_p50_ms": 762.3
+    },
+    {
+      "scenario": "moving_target",
+      "variant": "no_stale_guard",
+      "trials": 10,
+      "success_rate": 0.7,
+      "p50_ms": 1639.7,
+      "p90_ms": 3455.9,
+      "mean_ms": 2243.7,
+      "first_action_p50_ms": 1716.5,
+      "misclicks_per_trial": 1.8,
+      "wrong_target_clicks": 0,
+      "calls_per_trial": 7.6,
+      "calls_before_stimulus": 0.0,
+      "cancelled_per_trial": 5.7,
+      "input_tokens_per_trial": 12476,
+      "stale_drops_per_trial": 0.0,
+      "ttft_p50_ms": 764.5
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>subsecond live arena</title>
+<style>
+  html,body{margin:0;height:100%;background:#f4f5f8;font:16px system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden;user-select:none}
+  header{height:56px;background:#20242f;color:#ebebf0;display:flex;align-items:center;gap:28px;padding:0 22px}
+  header b{font-size:18px} header .s{color:#9aa3b5} header .v{color:#fff;font-weight:600}
+  #stage{position:absolute;top:56px;left:0;right:0;bottom:0}
+  .btn{position:absolute;width:150px;height:58px;border-radius:10px;color:#fff;font-weight:700;letter-spacing:.5px;
+       display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .red{background:rgb(225,45,45)} .blue{background:rgb(40,95,230)} .green{background:rgb(30,165,75)}
+  .orange{background:rgb(245,135,20)} .purple{background:rgb(135,60,205)}
+  .ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:4px solid;pointer-events:none;animation:f .7s forwards}
+  @keyframes f{to{opacity:0;transform:scale(1.6)}}
+  #log{position:absolute;right:16px;bottom:12px;color:#5b6170;font-size:13px;text-align:right;white-space:pre}
+  #help{position:absolute;left:18px;bottom:12px;color:#5b6170;font-size:13px}
+  select{background:#2d3242;color:#fff;border:0;border-radius:6px;padding:4px 8px}
+</style>
+</head>
+<body>
+<header>
+  <b>subsecond live arena</b>
+  <span class="s">mode <select id="mode"><option value="moving">moving target</option><option value="static">static targets</option></select></span>
+  <span class="s">hits <span class="v" id="hits">0</span></span>
+  <span class="s">misses <span class="v" id="miss">0</span></span>
+  <span class="s">median reaction <span class="v" id="med">-</span></span>
+  <span class="s">last <span class="v" id="last">-</span></span>
+</header>
+<div id="stage"></div>
+<div id="help">Press F11 for full screen, then tell the agent: "click the orange button". Reaction = time from the button appearing/moving to the click landing on it.</div>
+<div id="log"></div>
+<script>
+const stage = document.getElementById('stage');
+let hits = 0, miss = 0, times = [], shownAt = 0, mover = null;
+const rnd = (a, b) => a + Math.random() * (b - a);
+function place(el) {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  el.style.left = rnd(40, W - 190) + 'px';
+  el.style.top = rnd(30, H - 120) + 'px';
+  shownAt = performance.now();
+}
+function ring(x, y, ok) {
+  const r = document.createElement('div');
+  r.className = 'ring'; r.style.left = x + 'px'; r.style.top = (y - 56) + 'px';
+  r.style.borderColor = ok ? '#14aa46' : '#e62828';
+  document.body.appendChild(r); setTimeout(() => r.remove(), 800);
+}
+function report(ok) {
+  if (ok) { const dt = performance.now() - shownAt; times.push(dt); hits++;
+    document.getElementById('last').textContent = dt.toFixed(0) + ' ms';
+    const s = [...times].sort((a, b) => a - b); document.getElementById('med').textContent = s[Math.floor(s.length / 2)].toFixed(0) + ' ms';
+    const log = document.getElementById('log'); log.textContent = (dt.toFixed(0) + ' ms\n' + log.textContent).split('\n').slice(0, 8).join('\n');
+  } else miss++;
+  document.getElementById('hits').textContent = hits; document.getElementById('miss').textContent = miss;
+}
+function build() {
+  stage.innerHTML = ''; clearTimeout(mover);
+  const mode = document.getElementById('mode').value;
+  const colors = mode === 'moving' ? ['orange'] : ['red', 'blue', 'green', 'purple'];
+  for (const c of colors) {
+    const b = document.createElement('div'); b.className = 'btn ' + c; b.textContent = c.toUpperCase();
+    b.addEventListener('mousedown', e => { e.stopPropagation(); ring(e.clientX, e.clientY, true); report(true); place(b); });
+    stage.appendChild(b); place(b);
+  }
+  if (mode === 'moving') {
+    const tick = () => { place(stage.querySelector('.orange')); mover = setTimeout(tick, rnd(700, 1300)); };
+    mover = setTimeout(tick, rnd(700, 1300));
+  }
+}
+stage.addEventListener('mousedown', e => { ring(e.clientX, e.clientY, false); report(false); });
+document.getElementById('mode').onchange = build;
+build();
+</script>
+</body>
+</html>

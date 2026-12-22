@@ -1,0 +1,10 @@
+numpy>=1.26
+pillow>=10.0
+mss>=9.0
+pynput>=1.7
+anthropic>=0.70
+openai>=1.50
+google-genai>=1.0
+vosk>=0.3.45
+sounddevice>=0.4
+pytest>=8
