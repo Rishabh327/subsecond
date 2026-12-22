@@ -37,7 +37,7 @@ The full design, including how each of the four hard problems from the brief is 
 ## Quick start
 
 ```bash
-git clone <this repo> && cd subsecond
+git clone https://github.com/Rishabh327/subsecond.git && cd subsecond
 python -m venv .venv && . .venv/Scripts/activate     # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest -q                                  # unit + end-to-end tests
