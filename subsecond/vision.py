@@ -52,6 +52,9 @@ class ChangeDetector:
     """
 
     pixel_thresh: int = 14
+    activity_thresh: int = 2  # noise learning is more sensitive than triggering: a slow
+    # spinner sampled at high FPS moves less than pixel_thresh per frame yet drifts
+    # past it against the reference, so sub-threshold motion must still count as noise
     cell_thresh: float = 0.04
     min_cells: int = 1
     noise_alpha: float = 0.15  # EMA weight per frame (fast learning, ~0.2-0.4 s memory)
@@ -69,7 +72,7 @@ class ChangeDetector:
         # frame-to-frame activity feeds the noise model
         # (any changed pixel counts as activity: a small spinner moves only a few
         # pixels per frame but sweeps a large area over time)
-        moving = _cells(np.abs(thumb - self.prev) > self.pixel_thresh) > 0
+        moving = _cells(np.abs(thumb - self.prev) > self.activity_thresh) > 0
         self.rate = self.rate * (1 - self.noise_alpha) + moving.astype(np.float32) * self.noise_alpha
         self.prev = thumb
         # change since the frame the model last saw

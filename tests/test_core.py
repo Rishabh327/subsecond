@@ -34,21 +34,27 @@ def test_latest_slot_drops_unread_values_and_returns_newest():
 
 
 # ---------------------------------------------------------------- change detection
-def test_change_detector_masks_spinner_but_sees_real_change():
-    arena = Arena(spinner=True)
-    det = ChangeDetector()
-    for _ in range(60):  # let the noise model learn the spinner
-        det.update(make_thumb(arena.render()))
-        time.sleep(1 / 60)
-    noise_triggers = 0
-    for _ in range(30):
-        noise_triggers += det.update(make_thumb(arena.render())).significant
-        time.sleep(1 / 60)
-    assert noise_triggers == 0
+def test_change_detector_masks_spinner_but_sees_real_change(monkeypatch):
+    # deterministic clock: the spinner angle depends on time, so wall-clock
+    # sleeps made this test flaky; check several capture rates instead
+    import subsecond.arena as arena_mod
     from subsecond.arena import El
 
-    arena.add(El("red", "red", 500, 300, 150, 58, "button", "RED"))
-    assert det.update(make_thumb(arena.render())).significant
+    for dt in (1 / 120, 1 / 60, 1 / 30, 1 / 10):
+        clock = [0.37]
+        monkeypatch.setattr(arena_mod.time, "perf_counter", lambda: clock[0])
+        arena = Arena(spinner=True)
+        det = ChangeDetector()
+        for _ in range(60):  # let the noise model learn the spinner
+            det.update(make_thumb(arena.render()))
+            clock[0] += dt
+        noise_triggers = 0
+        for _ in range(30):
+            noise_triggers += det.update(make_thumb(arena.render())).significant
+            clock[0] += dt
+        assert noise_triggers == 0, f"spinner leaked at dt={dt:.4f}s"
+        arena.add(El("red", "red", 500, 300, 150, 58, "button", "RED"))
+        assert det.update(make_thumb(arena.render())).significant
 
 
 def test_region_diff_detects_moved_target():
