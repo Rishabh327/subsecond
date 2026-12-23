@@ -6,6 +6,8 @@
 
 *Left: the traditional loop. Right: subsecond. Same simulated model, same scene, same seed. The user says "click the red button, no wait, the blue one". More races: [multi-screen wizard](docs/race_wizard.gif) and [moving target](docs/race_moving_target.gif). Both agents share one process while recording, so absolute times run slightly above the benchmark.*
 
+**[Watch the 2-minute demo video](docs/demo.mp4)**: architecture, five live races (voice, correction, moving target, wizard, idle awareness) and the results. Rendered from live runs with `python -m subsecond.video`.
+
 ### Results: same model, only the architecture changed
 
 | Scenario (20 trials each) | Traditional loop p50 | **subsecond p50** | |
@@ -49,6 +51,7 @@ python -m pytest -q                                  # unit + end-to-end tests
 python -m subsecond bench --trials 20                       # sequential vs pipelined, 6 scenarios
 python -m subsecond bench --trials 10 --variants all        # + ablations (each feature switched off)
 python -m subsecond race --scenario correction --out docs/race_correction.gif   # side-by-side GIF
+python -m subsecond.video --out docs/demo.mp4     # demo video (pip install imageio-ffmpeg)
 ```
 
 Each run writes `results/<name>/summary.json`, `raw.jsonl`, `traces.json` and a self-contained `report.html` with charts and a per-trial timeline of all four loops.
@@ -97,7 +100,7 @@ subsecond/
   bench.py        benchmark harness;  report.py: HTML report;  race.py: GIF
 demo/arena.html   live target page for real-screen demos
 results/          benchmark outputs
-docs/             race GIFs, DEMO.md (walkthrough script), Challenges & Solutions .docx
+docs/             demo.mp4, race GIFs, DEMO.md (walkthrough script), Challenges & Solutions .docx
 ```
 
 ## Honest limitations
